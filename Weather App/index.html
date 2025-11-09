@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherSphere - Global Weather Forecast</title>
+    <link rel="stylesheet" href="styles/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="images/app-icon.png">
+</head>
+<body>
+    <!-- Dynamic Background -->
+    <div class="background-container">
+        <div class="background-overlay"></div>
+        <img id="backgroundImage" src="images/background-day.jpg" alt="Weather Background" class="background-image">
+    </div>
+
+    <!-- Weather Particles -->
+    <div class="weather-particles">
+        <div class="particle sun"></div>
+        <div class="particle moon"></div>
+        <div class="particle star"></div>
+        <div class="particle cloud"></div>
+        <div class="particle rain"></div>
+        <div class="particle snow"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-cloud-sun"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>WeatherSphere</h1>
+                    <p>Real-time global forecasts</p>
+                </div>
+            </div>
+            <div class="header-controls">
+                <button id="locationBtn" class="location-btn" title="Use current location">
+                    <i class="fas fa-location-crosshairs"></i>
+                </button>
+                <button id="themeBtn" class="theme-btn" title="Toggle theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <div class="search-container">
+                <form id="searchForm" class="search-form">
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input 
+                            type="text" 
+                            id="searchInput"
+                            class="search-input" 
+                            placeholder="Search city or location..." 
+                            autocomplete="off"
+                        />
+                        <button type="submit" class="search-btn">
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="search-suggestions">
+                    <div class="suggestion-buttons">
+                        <button class="suggestion-btn" data-city="New York">
+                            <i class="fas fa-city"></i>
+                            New York
+                        </button>
+                        <button class="suggestion-btn" data-city="London">
+                            <i class="fas fa-landmark"></i>
+                            London
+                        </button>
+                        <button class="suggestion-btn" data-city="Tokyo">
+                            <i class="fas fa-torii-gate"></i>
+                            Tokyo
+                        </button>
+                        <button class="suggestion-btn" data-city="Sydney">
+                            <i class="fas fa-sydney-opera-house"></i>
+                            Sydney
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" class="loading-spinner">
+            <div class="spinner-container">
+                <div class="weather-spinner">
+                    <div class="spinner-sun"></div>
+                    <div class="spinner-cloud"></div>
+                </div>
+                <p>Loading weather data...</p>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorMessage" class="error-message">
+            <div class="error-content">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="errorText">Failed to load weather data</span>
+                <button id="retryBtn" class="retry-btn">Retry</button>
+            </div>
+        </div>
+
+        <!-- Main Weather Content -->
+        <main class="weather-content" id="weatherContent">
+            <!-- Current Weather -->
+            <div class="current-weather-section">
+                <div class="current-weather-card">
+                    <div class="weather-header">
+                        <div class="location-info">
+                            <h2 id="locationName" class="location-name">
+                                <i class="fas fa-location-dot"></i>
+                                <span>Loading...</span>
+                            </h2>
+                            <p id="currentDate" class="current-date">--</p>
+                        </div>
+                        <div class="last-updated">
+                            <i class="fas fa-clock"></i>
+                            <span id="lastUpdated">Just now</span>
+                        </div>
+                    </div>
+
+                    <div class="weather-main">
+                        <div class="temperature-display">
+                            <div id="currentTemp" class="temperature">--°</div>
+                            <div class="temperature-unit">
+                                <span class="unit active">C</span>
+                                <span class="unit-divider">|</span>
+                                <span class="unit">F</span>
+                            </div>
+                        </div>
+                        
+                        <div class="weather-condition">
+                            <img id="weatherIcon" src="images/default-weather.png" alt="Weather condition" class="weather-icon">
+                            <div class="condition-info">
+                                <span id="weatherDesc" class="weather-description">--</span>
+                                <div class="feels-like">
+                                    Feels like <span id="feelsLike">--°</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Weather Stats -->
+                    <div class="weather-stats">
+                        <div class="stat-item">
+                            <div class="stat-icon humidity">
+                                <i class="fas fa-tint"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="humidity">--%</span>
+                                <span class="stat-label">Humidity</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon wind">
+                                <i class="fas fa-wind"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="windSpeed">-- km/h</span>
+                                <span class="stat-label">Wind</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon pressure">
+                                <i class="fas fa-gauge-high"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="pressure">-- hPa</span>
+                                <span class="stat-label">Pressure</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon visibility">
+                                <i class="fas fa-eye"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="visibility">-- km</span>
+                                <span class="stat-label">Visibility</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Air Quality -->
+                <div class="air-quality-card">
+                    <div class="card-header">
+                        <h3>
+                            <i class="fas fa-wind"></i>
+                            Air Quality Index
+                        </h3>
+                        <div class="aqi-badge" id="aqiBadge">
+                            <span class="aqi-value">--</span>
+                            <span class="aqi-level">--</span>
+                        </div>
+                    </div>
+                    <div class="aqi-scale">
+                        <div class="aqi-bar">
+                            <div class="aqi-segment good"></div>
+                            <div class="aqi-segment moderate"></div>
+                            <div class="aqi-segment poor"></div>
+                            <div class="aqi-segment unhealthy"></div>
+                            <div id="aqiIndicator" class="aqi-indicator"></div>
+                        </div>
+                        <div class="aqi-labels">
+                            <span>0-50</span>
+                            <span>51-100</span>
+                            <span>101-150</span>
+                            <span>150+</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Forecast Section -->
+            <div class="forecast-section">
+                <div class="section-header">
+                    <h3>
+                        <i class="fas fa-calendar-week"></i>
+                        5-Day Forecast
+                    </h3>
+                    <div class="forecast-controls">
+                        <button id="prevForecast" class="forecast-nav-btn" disabled>
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button id="nextForecast" class="forecast-nav-btn">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="forecast-container">
+                    <div class="forecast-cards" id="forecastCards">
+                        <!-- Forecast cards will be dynamically generated -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Info -->
+            <div class="additional-info">
+                <div class="info-grid">
+                    <div class="info-card sunrise">
+                        <div class="info-icon">
+                            <i class="fas fa-sun"></i>
+                        </div>
+                        <div class="info-content">
+                            <span class="info-label">Sunrise</span>
+                            <span id="sunriseTime" class="info-value">--:-- AM</span>
+                        </div>
+                    </div>
+                    <div class="info-card sunset">
+                        <div class="info-icon">
+                            <i class="fas fa-moon"></i>
+                        </div>
+                        <div class="info-content">
+                            <span class="info-label">Sunset</span>
+                            <span id="sunsetTime" class="info-value">--:-- PM</span>
+                        </div>
+                    </div>
+                    <div class="info-card uv">
+                        <div class="info-icon">
+                            <i class="fas fa-sun"></i>
+                        </div>
+                        <div class="info-content">
+                            <span class="info-label">UV Index</span>
+                            <span id="uvIndex" class="info-value">--</span>
+                        </div>
+                    </div>
+                    <div class="info-card moon">
+                        <div class="info-icon">
+                            <i class="fas fa-moon"></i>
+                        </div>
+                        <div class="info-content">
+                            <span class="info-label">Moon Phase</span>
+                            <span id="moonPhase" class="info-value">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p>Powered by <a href="https://www.weatherapi.com/" target="_blank">WeatherAPI.com</a></p>
+                    <p>Icons by <a href="https://fontawesome.com/" target="_blank">Font Awesome</a></p>
+                </div>
+                <div class="footer-copyright">
+                    <p>&copy; 2024 WeatherSphere. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Background Images (Base64 encoded for demo) -->
+    <script>
+        // These would be actual image files in production
+        const backgroundImages = {
+            day: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAA...',
+            night: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAA...',
+            cloudy: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAA...',
+            rainy: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAA...'
+        };
+    </script>
+
+    <script src="scripts/app.js"></script>
+</body>
+</html>
